@@ -202,7 +202,7 @@ def get_iframe_url_from_cyoa_cafe(game_url: str) -> str:
     Given a game URL, fetches the corresponding iframe URL from the API.
 
     Parameters:
-        game_url (str): The URL of the game, e.g., 'https://cyoa.cafe/game/21zdlixfdt6g1vh'
+        game_url (str): The URL of the game, e.g., 'https://cyoa.cafe/game/game_name'
 
     Returns:
         str: The 'iframe_url' value from the API response.
@@ -222,7 +222,7 @@ def get_iframe_url_from_cyoa_cafe(game_url: str) -> str:
     game_id = path_parts[1]
 
     # Construct the API URL
-    api_url = f"https://cyoa.cafe/api/collections/games/records/{game_id}"
+    api_url = f"https://cyoa.cafe/api/collections/games/records?page=1&perPage=1&filter=slug%20%3D%20%27{game_id}%27&skipTotal=1"
 
     try:
         # Make the GET request to the API
@@ -233,7 +233,7 @@ def get_iframe_url_from_cyoa_cafe(game_url: str) -> str:
         data = response.json()
 
         # Extract the 'iframe_url' from the JSON data
-        iframe_url = data.get('iframe_url')
+        iframe_url = data['items'][0]['iframe_url'] if 'items' in data and len(data['items']) > 0 else None
         if not iframe_url:
             raise ValueError(f"'iframe_url' not found in the API response for game ID: {game_id}")
 
